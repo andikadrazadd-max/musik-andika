@@ -20,6 +20,12 @@ jobs:
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "Musik Andika SMA" com.andika.musik --web-dir www
           npx cap add android
+      - name: Pasang ikon
+        run: |
+          mkdir -p assets
+          cp icon-only.png assets/icon-only.png
+          npm i @capacitor/assets
+          npx capacitor-assets generate --android --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000'
           npx cap sync android
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
