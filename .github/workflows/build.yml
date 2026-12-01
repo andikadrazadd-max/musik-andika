@@ -22,10 +22,23 @@ jobs:
           npx cap add android
       - name: Pasang ikon
         run: |
-          mkdir -p assets
-          cp icon-only.png assets/icon-only.png
-          npm i @capacitor/assets
-          npx capacitor-assets generate --android --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000'
+          pip install pillow
+          python3 - <<'EOF'
+          from PIL import Image
+          import os
+          src=Image.open('icon-only.png').convert('RGB')
+          res='android/app/src/main/res'
+          for d,l,f in [('mdpi',48,108),('hdpi',72,162),('xhdpi',96,216),('xxhdpi',144,324),('xxxhdpi',192,432)]:
+              p=res+'/mipmap-'+d
+              os.makedirs(p,exist_ok=True)
+              src.resize((l,l),Image.LANCZOS).save(p+'/ic_launcher.png')
+              src.resize((l,l),Image.LANCZOS).save(p+'/ic_launcher_round.png')
+              src.resize((f,f),Image.LANCZOS).save(p+'/ic_launcher_foreground.png')
+          os.makedirs(res+'/mipmap-anydpi-v26',exist_ok=True)
+          xml='<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n<background android:drawable="@android:color/black"/>\n<foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n'
+          for n in ['ic_launcher','ic_launcher_round']:
+              open(res+'/mipmap-anydpi-v26/'+n+'.xml','w').write(xml)
+          EOF
           npx cap sync android
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
